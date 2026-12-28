@@ -399,27 +399,27 @@ function EmailPopup({ onSubmit, onDismiss, birthPayload }: {
   birthPayload: BirthPayloadForEmail | null;
 }) {
   const [email,      setEmail]      = useState('');
+  const [consent,    setConsent]    = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [sent,       setSent]       = useState(false);
+  const [failed,     setFailed]     = useState(false);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setFailed(false);
     try {
-      await fetch('/api/deliver-chart', {
+      const res = await fetch('/api/deliver-chart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email,
-          birth: birthPayload,
-          moonSign: birthPayload?.moonSign,
-          ascSign:  birthPayload?.ascSign,
-        }),
+        body: JSON.stringify({ email, consent, birth: birthPayload }),
       });
+      if (!res.ok) throw new Error(String(res.status));
       setSent(true);
       setTimeout(onSubmit, 1400);
     } catch {
-      onSubmit();
+      setFailed(true);
+      setSubmitting(false);
     }
   }
 
@@ -454,10 +454,10 @@ function EmailPopup({ onSubmit, onDismiss, birthPayload }: {
               Tu carta natal está lista
             </p>
             <h2 style={{ fontFamily: 'var(--font-garamond)', fontWeight: 400, fontSize: 'clamp(1.5rem,4vw,1.9rem)', color: 'var(--ink)', marginBottom: '10px', lineHeight: 1.2 }}>
-              Recíbela en PDF, gratis
+              Recíbela en tu correo, gratis
             </h2>
             <p style={{ fontFamily: 'var(--font-garamond)', fontSize: '1rem', color: 'var(--ink-soft)', lineHeight: 1.6, marginBottom: '24px' }}>
-              Te enviamos la carta técnica a tu correo en menos de 2 minutos. Sin spam, sin compromiso.
+              Te enviamos tu Sol, tu Luna y tu Ascendente explicados, para que los tengas a mano. Llega en menos de 2 minutos.
             </p>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <input
@@ -477,8 +477,28 @@ function EmailPopup({ onSubmit, onDismiss, birthPayload }: {
                 onFocus={e => (e.target.style.borderColor = 'var(--accent)')}
                 onBlur={e  => (e.target.style.borderColor = 'var(--line)')}
               />
+              <label style={{
+                display: 'flex', gap: '10px', alignItems: 'flex-start', cursor: 'pointer',
+                fontFamily: 'var(--font-inter)', fontSize: '0.8rem', color: 'var(--ink-soft)', lineHeight: 1.5,
+              }}>
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={e => setConsent(e.target.checked)}
+                  style={{ marginTop: '3px', accentColor: 'var(--accent)', flexShrink: 0 }}
+                />
+                <span>
+                  Quiero recibir de vez en cuando lecturas y novedades de Cosmyastral. Puedes darte de baja cuando quieras.{' '}
+                  <a href="/privacidad/" target="_blank" style={{ color: 'var(--ink-soft)' }}>Privacidad</a>
+                </span>
+              </label>
+              {failed && (
+                <p role="alert" style={{ fontFamily: 'var(--font-inter)', fontSize: '0.85rem', color: 'var(--accent)', lineHeight: 1.5 }}>
+                  No hemos podido enviarla. Revisa que el correo esté bien escrito y vuelve a intentarlo.
+                </p>
+              )}
               <button type="submit" className="btn btn-accent btn-block" disabled={submitting}>
-                {submitting ? 'Enviando...' : 'Recibir mi carta en PDF →'}
+                {submitting ? 'Enviando...' : 'Recibir mi carta →'}
               </button>
             </form>
             <button

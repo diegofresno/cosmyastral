@@ -15,11 +15,11 @@ const SECTIONS = [
   },
   {
     h2: 'Datos que recogemos',
-    p: 'Al solicitar un estudio personalizado recogemos los datos que introduces en el formulario: nombre, fecha, hora y lugar de nacimiento, y dirección de correo electrónico para la entrega. No recogemos más datos de los estrictamente necesarios para prestar el servicio.',
+    p: 'Al solicitar un estudio personalizado recogemos los datos que introduces en el formulario: nombre, fecha, hora y lugar de nacimiento, y dirección de correo electrónico para la entrega. Si pides tu carta natal gratuita por correo, recogemos tu email, tus datos de nacimiento y los signos resultantes de tu Sol, tu Luna y tu Ascendente. No recogemos más datos de los estrictamente necesarios para prestar el servicio.',
   },
   {
     h2: 'Finalidad del tratamiento',
-    p: 'Los datos se usan exclusivamente para generar y entregar el estudio PDF solicitado, y para responder a consultas relacionadas con el mismo. No se usan para marketing sin consentimiento explícito.',
+    p: 'Los datos se usan para generar y entregar el estudio o la carta que has pedido, y para responder a consultas relacionadas. Solo te enviamos lecturas y novedades si lo aceptas marcando la casilla al pedir tu carta gratuita. Puedes retirar ese consentimiento cuando quieras desde el enlace de baja de esos correos o escribiéndonos a hola@cosmyastral.com.',
   },
   {
     h2: 'Conservación',
