@@ -97,6 +97,18 @@ export default function Footer() {
             Astrología y numerología en español, con cabeza y con cuidado.
             España y LATAM.
           </p>
+          <a
+            href="mailto:hola@cosmyastral.com"
+            style={{
+              display: 'inline-block',
+              marginTop: '12px',
+              fontFamily: 'var(--font-inter)',
+              fontSize: '0.85rem',
+              color: 'var(--ink-soft)',
+            }}
+          >
+            hola@cosmyastral.com
+          </a>
         </div>
 
         <FooterCol title="Herramientas" links={TOOLS} />

@@ -23,7 +23,8 @@ export default function GraciasPage() {
 
         <p style={{ fontFamily: 'var(--font-inter)', fontSize: '0.85rem', color: 'var(--ink-mute)', lineHeight: 1.6, marginBottom: '40px' }}>
           Revisa también tu carpeta de spam por si el correo acaba ahí.
-          <br />Si pasadas 48 horas no te ha llegado nada, escríbenos.
+          <br />Si pasadas 48 horas no te ha llegado nada, escríbenos a{' '}
+          <a href="mailto:hola@cosmyastral.com" style={{ color: 'var(--ink-soft)' }}>hola@cosmyastral.com</a>.
         </p>
 
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>

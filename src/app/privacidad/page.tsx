@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const SECTIONS = [
   {
     h2: 'Responsable del tratamiento',
-    p: 'Cosmyastral es el responsable del tratamiento de los datos personales recabados a través de este sitio web.',
+    p: 'Cosmyastral es el responsable del tratamiento de los datos personales recabados a través de este sitio web. Puedes contactar con nosotros en hola@cosmyastral.com.',
   },
   {
     h2: 'Datos que recogemos',
@@ -23,7 +23,7 @@ const SECTIONS = [
   },
   {
     h2: 'Conservación',
-    p: 'Los datos se conservan durante el tiempo necesario para prestar el servicio y atender posibles reclamaciones. Una vez finalizada la relación, se eliminan o anonimzan.',
+    p: 'Los datos se conservan durante el tiempo necesario para prestar el servicio y atender posibles reclamaciones. Una vez finalizada la relación, se eliminan o anonimizan.',
   },
   {
     h2: 'Cesión a terceros',
@@ -31,7 +31,7 @@ const SECTIONS = [
   },
   {
     h2: 'Tus derechos',
-    p: 'Tienes derecho a acceder, rectificar, suprimir, oponerte al tratamiento y solicitar la portabilidad de tus datos. Para ejercerlos, escríbenos a través del formulario de contacto del sitio.',
+    p: 'Tienes derecho a acceder, rectificar, suprimir, oponerte al tratamiento y solicitar la portabilidad de tus datos. Para ejercerlos, escríbenos a hola@cosmyastral.com.',
   },
   {
     h2: 'Cookies',
@@ -68,7 +68,7 @@ export default function PrivacidadPage() {
               marginBottom: '48px',
             }}
           >
-            Última actualización: junio de 2026
+            Última actualización: diciembre de 2026
           </p>
 
           {SECTIONS.map(({ h2, p }) => (
