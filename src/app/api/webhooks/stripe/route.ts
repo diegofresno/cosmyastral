@@ -58,12 +58,18 @@ async function sendOrderEmail(session: Stripe.Checkout.Session) {
     </div>
   `;
 
-  await resend.emails.send({
-    from:    'onboarding@resend.dev',
+  // send.diegofresno.com es el único dominio verificado en Resend. Es un aviso
+  // interno, no lo ve el cliente. onboarding@resend.dev no entrega fuera de la
+  // cuenta de Resend.
+  const { error } = await resend.emails.send({
+    from:    'Cosmyastral pedidos <pedidos@send.diegofresno.com>',
     to,
     subject: `Nuevo pedido: ${product} (${amount} ${currency})`,
     html,
   });
+
+  // Resend no lanza excepción si rechaza el envío: devuelve el error.
+  if (error) throw new Error(`Resend ${error.statusCode ?? ''} ${error.name}: ${error.message}`);
 }
 
 export async function POST(req: NextRequest) {
@@ -89,7 +95,11 @@ export async function POST(req: NextRequest) {
     try {
       await sendOrderEmail(session);
     } catch (err) {
-      console.error('[webhook] email error:', err);
+      // 500 para que Stripe reintente y marque la entrega como fallida. Con un
+      // 200 el pedido se pierde sin que nadie se entere.
+      const msg = err instanceof Error ? err.message : 'error';
+      console.error('[webhook] email error:', msg);
+      return NextResponse.json({ error: `Aviso de pedido no enviado: ${msg}` }, { status: 500 });
     }
   }
 
