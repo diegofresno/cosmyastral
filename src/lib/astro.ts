@@ -74,33 +74,50 @@ function sunLongitude(jd: number): number {
   return norm(L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
 }
 
+// Meeus, Astronomical Algorithms, cap. 47, tabla 47.A: los términos mayores
+// de la longitud lunar. [D, M, M', F, coeficiente en grados]
+const MOON_TERMS: [number, number, number, number, number][] = [
+  [0, 0, 1, 0, 6.288774], [2, 0, -1, 0, 1.274027], [2, 0, 0, 0, 0.658314],
+  [0, 0, 2, 0, 0.213618], [0, 1, 0, 0, -0.185116], [0, 0, 0, 2, -0.114332],
+  [2, 0, -2, 0, 0.058793], [2, -1, -1, 0, 0.057066], [2, 0, 1, 0, 0.053322],
+  [2, -1, 0, 0, 0.045758], [0, 1, -1, 0, -0.040923], [1, 0, 0, 0, -0.034720],
+  [0, 1, 1, 0, -0.030383], [2, 0, 0, -2, 0.015327], [0, 0, 1, 2, -0.012528],
+  [0, 0, 1, -2, 0.010980], [4, 0, -1, 0, 0.010675], [0, 0, 3, 0, 0.010034],
+  [4, 0, -2, 0, 0.008548], [2, 1, -1, 0, -0.007888], [2, 1, 0, 0, -0.006766],
+  [1, 0, -1, 0, -0.005163], [1, 1, 0, 0, 0.004987], [2, -1, 1, 0, 0.004036],
+  [2, 0, 2, 0, 0.003994], [4, 0, 0, 0, 0.003861], [2, 0, -3, 0, 0.003665],
+  [0, 1, -2, 0, -0.002689], [2, 0, -1, 2, -0.002602], [2, -1, -2, 0, 0.002390],
+  [1, 0, 1, 0, -0.002348], [2, -2, 0, 0, 0.002236], [0, 1, 2, 0, -0.002120],
+  [0, 2, 0, 0, -0.002069],
+];
+
 function moonLongitude(jd: number): number {
-  const d = jd - 2451545.0;
-  const L  = norm(218.316 + 13.176396 * d);
-  const M  = toRad(norm(134.963 + 13.064993 * d));
-  const F  = toRad(norm(93.272  + 13.229350 * d));
-  const Ms = toRad(norm(357.528 +  0.9856003 * d));
-  return norm(
-    L +
-    6.289 * Math.sin(M) -
-    1.274 * Math.sin(2 * Ms - M) +
-    0.658 * Math.sin(2 * F) -
-    0.186 * Math.sin(Ms) -
-    0.059 * Math.sin(2 * M - 2 * F) -
-    0.057 * Math.sin(2 * Ms - 2 * M) +
-    0.053 * Math.sin(2 * M + 2 * F) +
-    0.046 * Math.sin(2 * Ms - 2 * F)
-  );
+  const T  = (jd - 2451545.0) / 36525;
+  const L  = 218.3164477 + 481267.88123421 * T;
+  const D  = toRad(norm(297.8501921 + 445267.1114034 * T));
+  const M  = toRad(norm(357.5291092 + 35999.0502909 * T));
+  const Mp = toRad(norm(134.9633964 + 477198.8675055 * T));
+  const F  = toRad(norm(93.2720950  + 483202.0175233 * T));
+  // Corrección por la excentricidad de la órbita terrestre en los términos con M.
+  const E  = 1 - 0.002516 * T - 0.0000074 * T * T;
+  let sum = 0;
+  for (const [d, m, mp, f, c] of MOON_TERMS) {
+    sum += c * Math.pow(E, Math.abs(m)) * Math.sin(d * D + m * M + mp * Mp + f * F);
+  }
+  return norm(L + sum);
 }
 
 function ascendantLongitude(jd: number, latDeg: number, lngDeg: number): number {
   const eps  = toRad(23.439 - 0.0000004 * (jd - 2451545.0));
   const RAMC = toRad(norm(greenwichSiderealTime(jd) + lngDeg));
   const lat  = toRad(latDeg);
-  const y = -Math.cos(RAMC);
-  const x =  Math.sin(RAMC) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps);
-  // When x < 0 the formula lands on the Descendant (wrong root). Add 180° to flip to Ascendant.
-  return norm(toDeg(Math.atan2(y, x)) + (x < 0 ? 180 : 0));
+  // Con los signos así, atan2 cae siempre en el Ascendente. La versión anterior
+  // solo corregía 180° cuando el denominador era negativo y en la mitad de los
+  // casos devolvía el Descendente (signo opuesto).
+  return norm(toDeg(Math.atan2(
+    Math.cos(RAMC),
+    -(Math.sin(RAMC) * Math.cos(eps) + Math.tan(lat) * Math.sin(eps)),
+  )));
 }
 
 export function calcChart(

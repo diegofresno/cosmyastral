@@ -240,8 +240,10 @@ export default function BirthForm({ type }: Props) {
       setState({ status: 'loading', msg: 'Calculando posiciones astronómicas...' });
 
       // ── Kerykeion (full chart) ────────────────────────────────────────────────
+      // /api/chart no está desplegada: sin la variable, ni se intenta (daba un
+      // 404 en cada cálculo antes de caer al cálculo en JS).
       let kerykeion: KChart | undefined;
-      if (type === 'natal') {
+      if (type === 'natal' && process.env.NEXT_PUBLIC_KERYKEION_ENABLED === '1') {
         try {
           const [y, m, d] = fecha.split('-').map(Number);
           const [hh, mm]  = hora.split(':').map(Number);
